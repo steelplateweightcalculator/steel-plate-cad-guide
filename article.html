@@ -1,0 +1,186 @@
+<style>
+.steel-guide {
+  --paper:#f4f2ed; --panel:#fff; --ink:#14171c; --copy:#363e4b; --muted:#4d5868;
+  --accent:#2a3890; --wash:#eceef9; --line:#ddd8ce;
+  color:var(--copy); background:var(--panel); border:1px solid var(--line);
+  border-radius:1rem; overflow:hidden; font:1.04rem/1.65 system-ui,sans-serif;
+}
+.steel-guide * { box-sizing:border-box; }
+.steel-guide a { color:var(--accent); text-underline-offset:.18em; overflow-wrap:anywhere; }
+.steel-guide a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.steel-guide :is(h1,h2,h3,strong,th) { color:var(--ink); }
+.steel-guide p { margin:0 0 1rem; font-size:inherit; }
+.steel-guide h1 { font-size:clamp(2rem,5.4vw,3.55rem); line-height:1.02; letter-spacing:-.048em; margin:0 0 .8rem; padding:0; }
+.steel-guide h2 { font-size:clamp(1.45rem,3.6vw,1.95rem); line-height:1.2; letter-spacing:-.023em; margin:1.8rem 0 .65rem; padding:0; }
+.steel-guide h3 { font-size:1.13rem; margin:1.1rem 0 .35rem; padding:0; }
+.steel-guide .hero {
+  padding:clamp(1rem,4vw,2rem); display:grid; grid-template-columns:1.06fr 1fr;
+  align-items:center; gap:1.1rem; background:radial-gradient(ellipse at right top,#d9def4,transparent 70%),var(--paper);
+}
+.steel-guide .hero p { margin-bottom:.7rem; }
+.steel-guide figure { margin:0; }
+.steel-guide img { display:block; width:100%; height:auto; border-radius:.58rem; background:#e1e6f5; }
+.steel-guide figcaption { color:var(--muted); font-size:.79rem; line-height:1.45; padding-top:.38rem; }
+.steel-guide .article { padding:clamp(1rem,4vw,2rem); }
+.steel-guide .jumplinks { display:flex; gap:.2rem .85rem; flex-wrap:wrap; margin:0 0 1rem; padding:0 0 .62rem; border-bottom:1px solid var(--line); font-size:.9rem; }
+.steel-guide .paired { display:grid; grid-template-columns:1.15fr 1fr; align-items:start; gap:1.15rem; margin:1rem 0; }
+.steel-guide .paired h3 { margin-top:0; }
+.steel-guide .paired p:last-child { margin-bottom:0; }
+.steel-guide .formed img { max-height:17rem; object-fit:contain; }
+.steel-guide .formula { padding:.82rem .9rem; background:var(--wash); border-left:4px solid var(--accent); border-radius:0 .4rem .4rem 0; }
+.steel-guide .scroll { overflow-x:auto; margin:1rem 0; border:1px solid var(--line); border-radius:.5rem; }
+.steel-guide table { width:100%; min-width:28rem; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.steel-guide caption { padding:.55rem .65rem; text-align:left; background:var(--wash); color:var(--ink); font-weight:650; }
+.steel-guide :is(th,td) { padding:.5rem .65rem; text-align:left; border-top:1px solid var(--line); }
+.steel-guide .results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:1rem 0; }
+.steel-guide .results > div { background:#f5f6fc; border:1px solid #c9cfeb; border-radius:.5rem; padding:.65rem; }
+.steel-guide .results dt { font-size:.81rem; color:var(--muted); }
+.steel-guide .results dd { margin:0; color:var(--accent); font-size:clamp(1rem,3.5vw,1.34rem); font-weight:750; font-variant-numeric:tabular-nums; }
+.steel-guide .article > :last-child { margin-bottom:0; }
+.steel-guide.footer { border-radius:.68rem; padding:.95rem 1rem; background:var(--paper); }
+.steel-guide.footer p { margin-bottom:.5rem; font-size:.9rem; }
+.steel-guide .socials { display:flex; flex-wrap:wrap; list-style:none; padding:0; gap:.48rem; margin:0; }
+.steel-guide .socials li { margin:0; padding:0; }
+.steel-guide .socials a { display:grid; place-items:center; height:2.6rem; width:2.6rem; background:var(--panel); border:1px solid var(--line); border-radius:.43rem; }
+.steel-guide .socials a:hover { background:var(--wash); }
+.steel-guide .socials svg { fill:currentColor; width:1.25rem; height:1.25rem; }
+@media(max-width:44rem) { .steel-guide .hero,.steel-guide .paired { grid-template-columns:1fr; } }
+@media(max-width:28rem) { .steel-guide .results { grid-template-columns:1fr; } }
+</style>
+<div class="steel-guide">
+  <header class="hero">
+    <div>
+      <h1>How to Calculate Steel Plate Weight from CAD Face Area</h1>
+      <p>Turn a net area from a CAD sketch or DXF profile into a weight per part and a batch total.</p>
+      <a href="#cad-estimator">Try the interactive estimator</a>
+    </div>
+    <figure>
+      <img src="cnc-plasma-steel-plate.webp" width="1150" height="863" alt="CNC plasma torch cutting a profile into steel plate" fetchpriority="high">
+      <figcaption><a href="https://commons.wikimedia.org/wiki/File:STEP-NC_plasma_cutting.jpg">Loffredo, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Resized and converted to WebP</figcaption>
+    </figure>
+  </header>
+
+  <article class="article">
+    <nav class="jumplinks" aria-label="In this guide">
+      <a href="#formula">Formula</a>
+      <a href="#cad-checks">CAD checks</a>
+      <a href="#worked-example">Worked example</a>
+      <a href="#part-geometry">When to use volume</a>
+      <a href="#common-questions">FAQs</a>
+    </nav>
+    <p>To calculate the weight of a flat steel plate from CAD, multiply its net face area by the plate thickness and the material density. If the area is in mm², thickness in mm and density in kg/m³, divide by one billion to get kilograms. At a nominal density of 7,850 kg/m³, an 8 mm mild steel part with a net area of 320,000 mm² weighs about <strong>20.10 kg</strong>.</p>
+    <p>If your drawing already shows the net face area, open the <a href="https://steelplateweightcalculator.com/">steel plate weight calculator</a>, choose <strong>Other shape</strong>, and enter the area, its unit, thickness, material and quantity. Use the area of the material that remains after the through-cut holes and slots have been removed.</p>
+    <p>A rectangular stock blank and a finished CAD profile can have the same overall length and width while containing different amounts of steel. Keep both figures when the supplier buys full blanks and the shop ships cut parts. This guide uses the same plate through both stages so you can see how the difference enters the estimate.</p>
+
+    <section aria-labelledby="formula">
+      <h2 id="formula">Steel plate weight formula using net face area</h2>
+      <p>For a rigid flat plate with a uniform thickness, its volume is the net face area multiplied by thickness. Use an area that represents one face of the part. A 3D model’s total surface area can include both flat faces and the sidewalls around the edge and holes. That number will give an inflated weight if you multiply it by the plate thickness.</p>
+      <p class="formula"><strong>Mass (kg) = net face area (mm²) × thickness (mm) × density (kg/m³) ÷ 1,000,000,000</strong></p>
+      <p>When the drawing software gives area in square metres, use thickness in metres and skip the division. For the example above, 320,000 mm² is 0.32 m², and 8 mm is 0.008 m. The resulting volume is 0.00256 m³. Multiply by 7,850 kg/m³ to get 20.096 kg.</p>
+      <p>Check the exact grade if the drawing calls for stainless steel or another alloy. The formula stays the same. Only the density input changes, provided the geometry stays the same. Write the density and its units next to the result so a colleague can reproduce the estimate.</p>
+    </section>
+
+    <section aria-labelledby="cad-checks">
+      <h2 id="cad-checks">Check the CAD or DXF area before using it</h2>
+      <div class="paired">
+        <div>
+          <h3>Start with the actual closed profile</h3>
+          <p>Select the boundary for one cut part. Exclude dimensions, leader lines, text, bend marks and the stock rectangle. In AutoCAD, area tools can add or subtract selected areas, and a closed polyline or region can be used to represent a boundary. Other CAD systems use different commands, so check what the area readout actually includes.</p>
+          <p>Look for open ends or duplicated lines after a DXF export. Some tools may report an area for an open boundary by closing the gap mathematically. Compare the highlighted region with the intended cut profile before accepting the number. If the drawing has multiple parts, isolate one part when you want one piece’s weight.</p>
+        </div>
+        <figure>
+          <img src="freecad-part-sketch.webp" width="959" height="634" loading="lazy" alt="FreeCAD Part Design sketch with drawing geometry and dimension labels">
+          <figcaption>Example CAD sketch · <a href="https://commons.wikimedia.org/wiki/File:FreeCAD_PartDesign_Sketch.png">Ex.ungue.leonem, Wikimedia Commons</a> · CC0</figcaption>
+        </figure>
+      </div>
+      <h3>Confirm whether the openings are already deducted</h3>
+      <p>A single filled region with holes may already report the material left after the holes are cut. Measuring the outer boundary on its own usually gives the gross outline area. If you only have that outer area, deduct each full-thickness opening once. Small details can overlap, so where a slot meets a hole, use the union of the openings or measure the finished region directly.</p>
+      <h3>Check the drawing scale against a known dimension</h3>
+      <p>Measure one feature with a known size after import. For example, an 800 mm edge should still read 800 mm in the imported geometry if it is being treated as metric. An inch-to-millimetre mistake affects length by a factor of 25.4 and area by a factor of 645.16. A converted dimension can look plausible on screen even when the displayed model fills the same view.</p>
+      <p>If your CAD export reports area in square inches, multiply it by 645.16 to get square millimetres. For example, 496 in² is 319,999.36 mm², essentially the 320,000 mm² used here. Convert thickness independently. An 8 mm thickness is already in the correct unit for the formula, even when the area came from an imperial model.</p>
+    </section>
+
+    <section aria-labelledby="worked-example">
+      <h2 id="worked-example">Worked example for an irregular steel plate</h2>
+      <p>Suppose a shop cuts an 8 mm mild steel part from an 800 × 500 mm rectangular blank. Rounded corners and edge recesses bring the outer profile to 365,000 mm². The internal through-cut openings remove another 45,000 mm². The remaining steel face area is therefore 320,000 mm².</p>
+      <div class="scroll" role="region" aria-label="Stock, profile and net steel plate weights" tabindex="0">
+        <table>
+          <caption>Weight at each stage for 8 mm steel at 7,850 kg/m³</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Area (mm²)</th><th scope="col">Mass (kg)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rectangular stock blank</th><td>400,000</td><td>25.12</td></tr>
+            <tr><th scope="row">Outer contour before internal cuts</th><td>365,000</td><td>22.92</td></tr>
+            <tr><th scope="row">Finished through-cut profile</th><td>320,000</td><td>20.10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Use the <a href="https://steelplateweightcalculator.com/">steel plate weight calculator</a> to compare the rectangular stock weight and the net profile weight side by side. Keep thickness and density fixed, then change the area to match the stage you want. If the CAD result has already removed the openings, enter 320,000 mm² as shown. Subtracting them again would understate the finished weight.</p>
+      <dl class="results">
+        <div><dt>Stock weight, 16 blanks</dt><dd>401.92 kg</dd></div>
+        <div><dt>Finished weight, 16 parts</dt><dd>321.54 kg</dd></div>
+        <div><dt>Difference</dt><dd>80.38 kg</dd></div>
+      </dl>
+      <p>The batch total assumes each part starts with its own rectangular blank. If the parts are nested together on a large sheet, calculate purchased stock from the whole sheets needed for the actual layout. The net area still gives the finished weight per part, regardless of how neighboring parts are arranged.</p>
+      <p>Round at the reporting stage. Multiplying the displayed 20.10 kg by 16 gives 321.60 kg. Multiplying 20.096 kg by 16 gives 321.536 kg, which rounds to 321.54 kg. Keeping full precision in your cut list avoids small reconciliation gaps when the quantity grows.</p>
+      <h3>Cross-check the model against the available stock</h3>
+      <p>Use the stock rectangle as a quick reasonableness check. The 800 × 500 mm blank starts with 400,000 mm², so the net area for one cut piece should be smaller. If the CAD readout is larger, you may have selected several copies or read the entire sheet’s nesting report. If your software reports total net area for sixteen identical profiles, divide by sixteen to get one profile’s area or use the total area with a quantity of one. Applying the batch quantity to the combined area a second time would overstate the result.</p>
+      <p>Keep the waste calculation separate when stock is shared between part numbers. A sheet laid out for two jobs can produce a single offcut used by a third job, so the weight gap alone does not tell you which portion is scrap. For a purchase estimate, use the stock required by the approved layout. For a finished-parts list, use each profile’s net area as measured from its current drawing.</p>
+    </section>
+
+    <section aria-labelledby="part-geometry">
+      <h2 id="part-geometry">When the full part volume is a better input</h2>
+      <div class="paired">
+        <div>
+          <h3>Check for pockets, bevels or stepped thicknesses</h3>
+          <p>Blind pockets remove material to a depth shorter than the plate thickness. A countersink or bevel removes a varying depth across its footprint. If you subtract the full footprint as though it were a through-hole, the estimate will be too low. Use the volume of the finished solid or deduct the machined volume from the blank.</p>
+          <p>For example, a pocket with a footprint of 6,000 mm² and a constant depth of 3 mm removes 18,000 mm³. At 7,850 kg/m³, that is about 0.141 kg. Treating the same footprint as a through-cut in 8 mm plate would deduct about 0.377 kg. That difference comes solely from how the removal depth was modelled.</p>
+        </div>
+        <figure>
+          <img src="thermal-cut-steel-edge.webp" width="1000" height="750" loading="lazy" alt="Close view of edges on thick metal sections after thermal cutting">
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Cut_metal.jpg">Audrius Meskauskas, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Resized and converted to WebP</figcaption>
+        </figure>
+      </div>
+      <div class="paired">
+        <div>
+          <h3>Distinguish a developed blank from a formed part</h3>
+          <p>A bent bracket may look smaller from above than the flat blank it came from. Use the developed flat pattern and its material area if you are estimating the starting blank. For the finished part, use an appropriate solid volume and include any extra components separately. A projected top view of a folded or formed part is usually a poor substitute for the flat pattern.</p>
+          <p>If you receive a model that contains a part and its tooling in the same file, isolate the part before reading its volume. Check that the model revision matches the drawing you are quoting. A single part and its assembled hardware can legitimately have different masses even if they share a drawing reference.</p>
+        </div>
+        <figure class="formed">
+          <img src="formed-holes-sheet-metal.webp" width="554" height="596" loading="lazy" alt="Mild steel sheet samples showing raised material around formed holes">
+          <figcaption>Formed holes in a steel sample · <a href="https://commons.wikimedia.org/wiki/File:Extruded_Holes.JPG">Douglas W. Jones, Wikimedia Commons</a> · CC0</figcaption>
+        </figure>
+      </div>
+      <p>When you send an estimate to a buyer or fabricator, record the drawing revision, area or volume source, material grade, thickness and quantity. Then label the result as stock blank mass, finished part mass or shipment mass. If a later revision adds a pocket or removes a slot, the figures can be updated without changing the rest of the order.</p>
+      <h3>Group a mixed cutting list by material and thickness</h3>
+      <p>Suppose the shop has six profiles of the illustrated 8 mm mild steel part and four matching profiles in 8 mm stainless steel using a nominal density of 8,000 kg/m³. The first group weighs roughly 120.58 kg. The second weighs 81.92 kg. The shared outline keeps the area the same, but the two densities must stay on separate lines.</p>
+      <p>If a work order includes several thicknesses or grades, give each line its own part identifier, net area and quantity. Sum the finished weights after calculating each line. That way, if the supplier substitutes a different stock thickness with approval or a drawing changes the contour, you can recalculate just that group and see the effect on the order total.</p>
+    </section>
+
+    <section aria-labelledby="common-questions">
+      <h2 id="common-questions">CAD face area and plate weight FAQs</h2>
+      <h3>Can I calculate weight from a DXF without a 3D model?</h3>
+      <p>Yes, for a flat piece of uniform thickness. Find the enclosed net area of the profile, confirm the DXF units, and apply the thickness and material density from the drawing. A DXF outline may not contain the plate thickness, so get that value from the drawing or cut list.</p>
+      <h3>Does the cut length tell me how heavy the plate is?</h3>
+      <p>Cut length is the distance along a cutting path. Weight depends on how much material remains inside the selected profile, its thickness and its density. Two profiles can have identical perimeters and different enclosed areas, so keep cut length and face area on different columns of the quote.</p>
+      <h3>Can I estimate several profiles at once?</h3>
+      <p>You can combine their net areas before calculating weight if the parts share the same material and thickness. Multiply each profile area by its own quantity before adding them. Keep separate totals whenever a job mixes grades or thicknesses.</p>
+      <h3>Where should I find a density value?</h3>
+      <p>Use the relevant supplier or manufacturer data sheet when you know the grade. The 7,850 kg/m³ value in the example is a nominal structural steel figure. Show the chosen density on the worksheet so someone else can reproduce the weight later.</p>
+    </section>
+    <p>References include <a href="https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-Core/files/GUID-0591351F-8750-425C-9F1C-98B1C73D9D55.htm">Autodesk’s AREA command documentation</a> and <a href="https://www2.gerdau.com/sites/gln_gerdau/files/downloadable_files/epd_gerdau_petersburg_structural_steel.pdf">Gerdau’s structural steel product declaration</a>.</p>
+  </article>
+</div>
+<!-- estimator -->
+<footer class="steel-guide footer">
+    <div class="wrap">
+      <p>Steel Plate Weight Calculator profiles</p>
+      <ul class="socials" aria-label="Social profiles">
+        <li><a href="https://www.reddit.com/user/steelplateweightcalc/" aria-label="Reddit" title="Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7 10.8a1.8 1.8 0 0 1-1 1.6 3 3 0 0 1 0 .5c0 2.1-2.7 3.8-6 3.8s-6-1.7-6-3.8a3 3 0 0 1 0-.5 1.8 1.8 0 1 1 2-3 8.5 8.5 0 0 1 3.5-1l.8-3.5.3-.2 3.4.7a1.35 1.35 0 1 1-.2.8l-2.8-.6-.6 2.8c1.4.1 2.7.5 3.6 1.1a1.8 1.8 0 0 1 3 1.3ZM10 14.7a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Zm4 0a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Zm-.1 1c-.5.4-1.1.6-1.9.6s-1.4-.2-1.9-.6a.4.4 0 0 0-.5.6c.6.5 1.4.8 2.4.8s1.8-.3 2.4-.8a.4.4 0 0 0-.5-.6Z"/></svg></a></li>
+        <li><a href="https://x.com/steelplatewecal" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.7 5.6 22H2.5l7.3-8.4L1.9 2h6.4l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></li>
+        <li><a href="https://www.youtube.com/channel/UCF-aglA1prhXBn5W5Ja_-fw" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7a2.8 2.8 0 0 0-2-2c-1.8-.5-9-.5-9-.5s-7.2 0-9 .5a2.8 2.8 0 0 0-2 2 29 29 0 0 0 0 10 2.8 2.8 0 0 0 2 2c1.8.5 9 .5 9 .5s7.2 0 9-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 0-10ZM10 15.4V8.6l6 3.4-6 3.4Z"/></svg></a></li>
+        <li><a href="https://www.pinterest.com/steelplateweightcalculator/" aria-label="Pinterest" title="Pinterest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 0 0-4.4 23.2c-.1-1-.2-2.4.1-3.5l1.5-6.5s-.4-.8-.4-1.9c0-1.8 1-3.1 2.3-3.1 1.1 0 1.6.8 1.6 1.8 0 1.1-.7 2.7-1 4.2-.3 1.2.6 2.2 1.8 2.2 2.1 0 3.7-2.3 3.7-5.5 0-2.9-2.1-5-5-5-3.4 0-5.4 2.6-5.4 5.2 0 1 .4 2.1 1 2.7l.1.4-.4 1.4c-.1.2-.2.3-.5.2-1.7-.8-2.8-3.1-2.8-5 0-4 2.9-7.6 8.3-7.6 4.3 0 7.7 3 7.7 7.1 0 4.3-2.7 7.7-6.5 7.7-1.3 0-2.6-.7-3-1.4l-.8 3.3c-.3 1-1 2.3-1.5 3.2A12 12 0 1 0 12 0Z"/></svg></a></li>
+        <li><a href="https://www.quora.com/profile/Steel-Plate-Weight-Calculator" aria-label="Quora" title="Quora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.4 9.4 0 0 1 6.6 16.1c.7 1 1.2 1.4 2 1.4.5 0 .9-.2 1.2-.5l.9 1c-.8 1.1-2 2-3.7 2-1.6 0-2.7-.8-3.6-2.2-1.1.4-2.2.6-3.4.6A9.2 9.2 0 1 1 12 2Zm0 1.8c-3.3 0-5.2 2.8-5.2 7.4s1.9 7.4 5.2 7.4c.8 0 1.6-.2 2.2-.5-.7-1-1.5-1.7-2.8-1.7l.1-1.3c1.8-.1 3.2.3 4.4 1.1.9-1.3 1.3-3 1.3-5 0-4.6-1.9-7.4-5.2-7.4Z"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
